@@ -1,5 +1,7 @@
 # 定量 Monsky 问题：匹配下界的双指数上界定理与 $n = 11 \ldots 31$ 精确有理数世界纪录
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25292557.svg)](https://doi.org/10.5281/zenodo.25292557)
+
 [English](README.md) | **简体中文**
 
 ![引理 1 精确 4-三角形外壳与 90° 旋转螺旋级联示意图](results/figures/spiral_mechanism_schematic.png)
@@ -100,6 +102,25 @@ g++ -O3 -march=native -std=c++17 -pthread src/cpp/search_n11.cpp -o src/cpp/sear
 ## 致谢与 AI 辅助说明
 
 本项目在探索、搜索程序编写、符号/区间认证脚本实现及文档润色过程中使用了 AI 编程与数学推理辅助工具。仓库中全部数学定理、符号恒等式、非渐近有理区间界与精确分数构型证书均由所附确定性验证脚本在零浮点信任下独立验真，并经作者逐项审阅确认；作者对全部数学结论负完全责任。
+
+---
+
+## 引用方式（BibTeX）
+
+如果本仓库的证明脚本、定理证书或精确有理构型对你的研究有帮助，请使用以下格式引用：
+
+```bibtex
+@software{ji_2026_monsky_doubly_exponential,
+  author       = {Ji, Wangkailai},
+  title        = {{Quantitative Monsky Problem: Doubly-Exponential Upper Bound Delta(n) <= exp(-c * 2^(n/4)) and Certified Exact Rational Records for n = 11..31}},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  doi          = {10.5281/zenodo.25292557},
+  url          = {https://doi.org/10.5281/zenodo.25292557}
+}
+```
 
 ---
 

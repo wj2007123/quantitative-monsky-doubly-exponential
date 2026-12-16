@@ -1,5 +1,7 @@
 # Quantitative Monsky Problem: Doubly-Exponential Upper Bound and Certified Exact Rational Records ($n = 11\ldots 31$)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25292557.svg)](https://doi.org/10.5281/zenodo.25292557)
+
 **English** | [简体中文](README_zh.md)
 
 ![Spiral 4-triangle shell mechanism and 90-degree cascade](results/figures/spiral_mechanism_schematic.png)
@@ -147,6 +149,25 @@ AI coding and mathematical-reasoning assistants were used during the exploration
 - J.-P. Labbé, G. Rote, G. M. Ziegler (2020), *Area Difference Bounds for Dissections of a Square into an Odd Number of Triangles*, Experimental Mathematics 29(3), 253–275 ([arXiv:1708.02891](https://arxiv.org/abs/1708.02891)).
 - M. Li (2026), *Exact Area-Range Minima in the Quantitative Monsky Problem for Five and Seven Triangles*, [arXiv:2609.22693](https://arxiv.org/abs/2609.22693).
 - W. Ji (2026), *Quantitative Monsky Problem ($n = 9$): Certified $17.54\times$ Improved Upper Bound and Exact Fixed-Topology Minimax Proof*, Zenodo, [10.5281/zenodo.25288391](https://doi.org/10.5281/zenodo.25288391).
+
+---
+
+## Citation
+
+If you use this software, proof artifacts, or exact rational certificates in your research, please cite it as:
+
+```bibtex
+@software{ji_2026_monsky_doubly_exponential,
+  author       = {Ji, Wangkailai},
+  title        = {{Quantitative Monsky Problem: Doubly-Exponential Upper Bound Delta(n) <= exp(-c * 2^(n/4)) and Certified Exact Rational Records for n = 11..31}},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  doi          = {10.5281/zenodo.25292557},
+  url          = {https://doi.org/10.5281/zenodo.25292557}
+}
+```
 
 ---
 
