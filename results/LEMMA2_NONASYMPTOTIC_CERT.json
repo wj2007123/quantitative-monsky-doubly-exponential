@@ -1,0 +1,28 @@
+{
+  "lemma": "Lemma 2 (Non-Asymptotic Inductive Contraction & Final Closing Stage for ALL n >= 7)",
+  "method": "Exact fractions.Fraction interval arithmetic on compactified box (tau=1/n in [0, 1/7], eta=n^3*eps_n in [0, 7/10])",
+  "recurrence_constant_C0": "1/45",
+  "solution_box": {
+    "dw": "[-1/40, 1/40]",
+    "b_bar": "[-1/75, 1/1000]"
+  },
+  "certified_bounds": {
+    "G1_lo_max": -1.0062918183503402,
+    "G1_hi_min": 1.0054401260259613,
+    "dG1_ddw_min": 44.90680403848396,
+    "G2_lo_max": -1034.2814192834921,
+    "G2_hi_min": 129.0873489778339,
+    "detJ_min": 10606877.855795577,
+    "max_abs_alpha_next_over_eps_next": 0.9534044989775051,
+    "max_abs_beta_over_eps_n": 0.009333333333333334,
+    "max_abs_fprime_next": 0.03139494500766279,
+    "max_abs_tilde_alpha": 0.003769292575379638,
+    "max_abs_tilde_beta": 1.1219405020723803e-05,
+    "yL_interval": [
+      0.4709880948619254,
+      0.5307389492790638
+    ],
+    "closing_R_over_n_eps2_max": 0.03180816238614065
+  },
+  "certified_exact_fraction_intervals": true
+}

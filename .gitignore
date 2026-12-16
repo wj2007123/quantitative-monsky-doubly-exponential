@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Compiled binaries
+*.exe
+*.o
+*.out
+src/cpp/search_n11
+
+# LaTeX intermediates
+*.aux
+*.log
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
+# OS files
+.DS_Store
+Thumbs.db
