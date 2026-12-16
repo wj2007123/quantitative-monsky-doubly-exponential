@@ -4,6 +4,9 @@ and the Inductive Contraction Theorem proving Delta(n) <= exp(-c * 2^(n/4))!
 
 from __future__ import annotations
 
+if not __debug__:
+    raise RuntimeError("Certification requires assertions. Disable -O and PYTHONOPTIMIZE.")
+
 import sympy as sp
 
 
@@ -73,6 +76,8 @@ def verify_exact_4tri_shell():
     print(f"    A2 = A3 = {a2_o}")
     print(f"    Range / Atot = {sp.simplify((a2_o - a1_o) / Atot_0)}")
     print(f"    Taylor of (Range / Atot) = {sp.series((a2_o - a1_o) / Atot_0, a, 0, 5)}")
+    assert sp.simplify(a1_o - a4_o) == 0
+    assert sp.simplify((a2_o - a1_o) / Atot_0 - a**2 / (2 * (2 + a)**2)) == 0
     # Check that Atot_0/4 (the inner triangles' area!) lies strictly between A1 and A2!
     diff1 = sp.simplify(Atot_0 / 4 - a1_o)
     diff2 = sp.simplify(a2_o - Atot_0 / 4)

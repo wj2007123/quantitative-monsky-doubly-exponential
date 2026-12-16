@@ -1,6 +1,6 @@
 """100% Exact Rational Interval Certification of the Base Case & Inductive Constants
 for the Doubly-Exponential Upper Bound Theorem:
-    Delta(n) <= exp(-c * 2^(n/4))  for all odd n >= 7!
+    Delta(n) <= exp(-c * 2^(n/4))  for all odd n >= 11!
 
 Zero floating-point trust in the base-case certificate: uses pure Python
 fractions.Fraction exact interval arithmetic on the bivariate closure polynomial
@@ -9,7 +9,11 @@ Psi_7^+(alpha, beta) = 0 for the 7-triangle single-cap zig-zag (+,-,+,-,-,+).
 
 from __future__ import annotations
 
-import math
+if not __debug__:
+    raise RuntimeError("Certification requires assertions. Disable -O and PYTHONOPTIMIZE.")
+
+import json
+from pathlib import Path
 from fractions import Fraction
 from typing import Dict, Tuple
 
@@ -53,7 +57,7 @@ def eval_bivar_poly_interval(
 
 
 def poly_to_terms(expr, a_sym, b_sym) -> Dict[Tuple[int, int], int]:
-    p = sp.Poly(sp.expand(expr), a_sym, b_sym)
+    p = sp.Poly(sp.expand(expr), a_sym, b_sym, domain=sp.ZZ)
     return {mon: int(c) for mon, c in p.terms()}
 
 
@@ -61,12 +65,12 @@ def certify_base_case_n7() -> Tuple[Fraction, Fraction]:
     """Certify Base Case Lemma for n_0 = 7 using exact Fraction interval arithmetic!
 
     Proves rigorously:
-      For every beta in [-eps_7, +eps_7] with eps_7 = 1/500 = 0.002:
+      For every beta in [-eps_7, +eps_7] with eps_7 = 1/501:
         1. There exists a unique alpha = f_7(beta) in [-eps_7, +eps_7] solving Psi_7^+(alpha, beta) = 0;
-        2. |f_7(beta)| <= eps_7 = 1/500 (in fact, f_7(beta) in [-1/500, -1/1000] strictly!);
+        2. |f_7(beta)| <= eps_7 = 1/501 (in fact, f_7(beta) in [-1/501, -1/1000] strictly!);
         3. |f_7'(beta)| <= 1/4 < 1 on [-eps_7, +eps_7];
         4. All 7 triangles of the resulting dissection of Q(f_7(beta), beta) have strictly positive
-           equal area and lie strictly inside Q(f_7(beta), beta) (0 < u_R < 1, 0 < q_6 < ... < q_0).
+           equal area and lie inside Q(f_7(beta), beta) (0 < u_R < 1, 0 < q_6 < ... < q_0).
     """
     a, b = sp.symbols("alpha beta")
     # Re-derive Psi_7^+ from first principles so this script is 100% self-contained!
@@ -78,6 +82,8 @@ def certify_base_case_n7() -> Tuple[Fraction, Fraction]:
     D = sp.simplify(R[0] / (1 - R[1]))
     C = sp.simplify(D / 2)
     q = [sp.simplify(C - i * t_area) for i in range(7)]
+    # The two products of shortening factors determine both endpoints.
+    assert sp.cancel(q[6] / q[0] - (D - 1) * R[1] / D) == 0
     signs = [+1, -1, +1, -1, -1, +1]  # pmpmmp
 
     prod_top = sp.Integer(1)
@@ -93,8 +99,8 @@ def certify_base_case_n7() -> Tuple[Fraction, Fraction]:
             break
     assert psi is not None
 
-    # Certify sign of Psi_7^+ on [-eps_7, +eps_7] with eps_7 = 1/500
-    eps_7 = Fraction(1, 500)
+    # Certify sign of Psi_7^+ on [-eps_7, +eps_7] with eps_7 = 1/501
+    eps_7 = Fraction(1, 501)
     b_box = (-eps_7, eps_7)
     a_box = (-eps_7, eps_7)
 
@@ -117,10 +123,13 @@ def certify_base_case_n7() -> Tuple[Fraction, Fraction]:
 
     # 3. Verify all geometric inequalities on [-eps_7, eps_7]^2:
     #    u_R in (0, 1), Rx > 0, Ry in (0, 1), C > 6*t_area > 0 (so all q_i > 0 and all zig-zag steps strictly interior!)
-    #    u_R = (6 + 5a + 6b) / (7*(1 + a + b))  -> on |a|,|b| <= 1/500: num > 5, den in (6.9, 7.1) => u_R in (0.7, 0.9)
-    #    Ry = u_R * (1 + b) in (0.7, 0.91) => 1 - Ry in (0.09, 0.3) > 0
-    #    Rx = 1 + u_R * a in (0.99, 1.01) > 0
-    #    D = Rx / (1 - Ry) > 3.3, C = D/2 > 1.65, while 6 * t_area < 6/7 * 1.01 < 0.87 < 1.65 => q_6 > 0.78 > 0!
+    # u_R = (5 + 6a + 6b) / (7*(1 + a + b)).
+    # Since t_area > 0, positivity of q_6 covers every rail denominator.
+    assert 7**3 * eps_7 <= Fraction(7, 10)
+    assert L_7 < Fraction(1631, 10000)
+    assert eval_bivar_poly_interval(poly_to_terms(2 + a + b, a, b), a_box, b_box)[0] > 0
+    den_iv = eval_bivar_poly_interval(poly_to_terms(den, a, b), a_box, b_box)
+    assert den_iv[0] > 0 or den_iv[1] < 0
     for name_expr, expr in [("u_R_num", sp.fraction(u_R)[0]), ("u_R_den", sp.fraction(u_R)[1])]:
         iv = eval_bivar_poly_interval(poly_to_terms(expr, a, b), a_box, b_box)
         assert iv[0] > 0, f"{name_expr} not strictly positive: {iv}"
@@ -132,100 +141,90 @@ def certify_base_case_n7() -> Tuple[Fraction, Fraction]:
         assert (iv_n[0] > 0 and iv_d[0] > 0) or (iv_n[1] < 0 and iv_d[1] < 0), f"{name_expr} sign fail: {iv_n}/{iv_d}"
 
     print("=== [CERTIFIED] EXACT RATIONAL BASE CASE LEMMA (n_0 = 7) ===")
-    print(f"  Box: alpha, beta in [-1/500, +1/500] = [-0.002, +0.002]")
-    print(f"  Psi_7^+(-1/500, beta) in [{float(v_lo[0]):.6f}, {float(v_lo[1]):.6f}] < 0  (EXACT!)")
-    print(f"  Psi_7^+(+1/500, beta) in [{float(v_hi[0]):.6f}, {float(v_hi[1]):.6f}] > 0  (EXACT!)")
-    print(f"  dPsi/da in [{float(da_iv[0]):.4f}, {float(da_iv[1]):.4f}] > 0  (EXACT!)")
-    print(f"  dPsi/db in [{float(db_iv[0]):.4f}, {float(db_iv[1]):.4f}]")
-    print(f"  Certified Lipschitz bound |f_7'(beta)| <= {float(L_7):.6f} < 1/4  (EXACT!)")
-    print(f"  All geometric positivity conditions (0 < u_R < 1, 0 < Ry < 1, Rx > 0, q_6 > 0) CERTIFIED!\n")
+    print(f"  Box: [-{eps_7}, {eps_7}]^2")
+    print(f"  Left face maximum: {v_lo[1]}, right face minimum: {v_hi[0]}")
+    print(f"  Lower bound on dPsi/da: {da_iv[0]}, slope bound: {L_7}")
     return eps_7, L_7
 
 
-def compute_proven_doubly_exponential_bounds(eps_7: Fraction):
-    """Run the EXACT formally checked recurrence (Lemma 2):
-        eps_{n+4} = (n^3 / 45) * eps_n^2
-        R(n+4)    <= (n / 16) * eps_n^2
-    and compute the certified asymptotic constant c in Delta(n) <= exp(-c * 2^(n/4))!
-    Also exports results/DOUBLY_EXPONENTIAL_THEOREM_CERT.json.
+def reduced_log(x: Fraction) -> Interval:
+    """Enclose ln(x) on [1,2] using 12 odd powers and a geometric remainder."""
+    x = Fraction(x)
+    assert 1 <= x <= 2
+    z = (x - 1) / (x + 1)
+    lo = 2 * sum(z**j / j for j in range(1, 25, 2))
+    return lo, lo + 2 * z**25 / (25 * (1 - z*z))
+
+
+def log_interval(x: Fraction) -> Interval:
+    """Use x = 2^k y with y in [1,2)."""
+    x = Fraction(x)
+    assert x >= 1
+    k = 0
+    while x >= 2:
+        x /= 2
+        k += 1
+    lo, hi = reduced_log(x)
+    l2, h2 = reduced_log(Fraction(2))
+    return lo + k*l2, hi + k*h2
+
+
+def recurrence_lower_bound(eps_7: Fraction) -> Fraction:
+    """Bound -ln(eps_{7+4k})/2^k from below for every k.
+
+    All terms subtracted from ln(1/eps_7) are positive. For j >= 24,
+    (7+4j)^3/45 < 2^j by the initial comparison and decreasing ratio.
+    Summing j/2^(j+1) from K onward gives (K+1)/2^K. We use ln(2) < 1.
     """
-    import json, os
+    K = 24
+    n = 7 + 4*K
+    assert n**3 < 45 * 2**K and (n+4)**3 < 2*n**3
+    lower = log_interval(Fraction(1) / eps_7)[0] - Fraction(K+1, 2**K)
+    for j in range(K):
+        lower -= log_interval(Fraction((7+4*j)**3, 45))[1] / 2**(j+1)
+    # Round down once to keep the exported certificate small.
+    return Fraction((lower * 10**12) // 1, 10**12)
 
-    eps = float(eps_7)
-    print("=== CERTIFIED PROVEN UPPER BOUNDS FROM THEOREM (n = 7 + 4k, Lemma 2 const = 45) ===")
-    print(f"{'k':>3s} | {'n':>4s} | {'eps_n (proven)':>18s} | {'eta_n = n^3*eps_n':>18s} | {'Proven R(n+4) bound':>22s} | {'ln(1/R)/2^((n+4)/4)':>20s}")
-    print("-" * 100)
 
-    L0 = -math.log(eps)
-    # Exact analytic upper bound on infinite tail sum S = sum_{k=0}^{inf} ln((7+4k)^3/45) / 2^(k+1):
-    # Split at K = 40. For all k >= 40, (7+4k)^3/45 < 2^(k/2) (checked at k=40: 103497 < 2^20,
-    # and the ratio decreases strictly for k >= 40), so ln((7+4k)^3/45) < (k/2)*ln(2), giving
-    # tail(k >= 40) < (ln(2)/4) * sum_{k=40}^{inf} k / 2^k = (ln(2)/4) * (41 / 2^39) < 1e-9!
-    K_split = 40
-    assert ((7 + 4 * K_split) ** 3) / 45.0 < (2 ** (K_split // 2))
-    tail_upper_rem = (math.log(2.0) / 4.0) * ((K_split + 1) / (2.0 ** (K_split - 1)))
-    assert tail_upper_rem < 1e-9
-    tail_sum_finite = sum(math.log(((7 + 4 * k) ** 3) / 45.0) / (2.0 ** (k + 1)) for k in range(K_split))
-    tail_sum = tail_sum_finite + tail_upper_rem
-    # Verify closing-stage surplus ln((n_k^3/45) / (n_k/16)) = ln(16*n_k^2/45) > 0 for all n_k >= 7!
-    assert (16 * 7 * 7) > 45
-    c_inf_k = L0 - tail_sum
-    c_R_7mod4 = c_inf_k * (2.0 ** (-7.0 / 4.0))
-    c_R_all_odd = c_R_7mod4 * (2.0 ** (-2.0 / 4.0))
+def compute_proven_doubly_exponential_bounds(eps_7: Fraction, slope: Fraction):
+    lower = recurrence_lower_bound(eps_7)
+    assert lower > 0
+    # Closing gives R(n+4) <= (n/16) eps_n^2 < eps_{n+4}.
+    assert 16 * 7**2 > 45
+    # The strip extension costs a further factor of sqrt(2) in c.
+    # Compare fourth powers so that neither roots nor rounding enter the proof.
+    constants = {
+        "c_exp_3mod4": "0.9281",
+        "c_exp_all_odd": "0.6563",
+        "c_base2_all_odd": "0.9468",
+    }
+    ln2_upper = reduced_log(Fraction(2))[1]
+    assert lower**4 > 2**7 * Fraction(constants["c_exp_3mod4"])**4
+    assert lower**4 > 2**9 * Fraction(constants["c_exp_all_odd"])**4
+    assert lower**4 > 2**9 * (ln2_upper * Fraction(constants["c_base2_all_odd"]))**4
 
-    log_eps = math.log(eps)
-    rows = []
-    for k in range(12):
-        nk = 7 + 4 * k
-        eta_k = (nk ** 3) * math.exp(log_eps) if log_eps > -700 else 0.0
-        assert eta_k <= 0.7, f"Contraction hypothesis eta_k <= 0.7 violated at k={k}: eta={eta_k}"
-        log_R_next = math.log(nk / 16.0) + 2.0 * log_eps
-        log10_R = log_R_next / math.log(10.0)
-        c_eff = (-log_R_next) / (2.0 ** ((nk + 4) / 4.0))
-        eps_disp = f"{math.exp(log_eps):.4e}" if log_eps > -700 else f"10^{log_eps/math.log(10):.1f}"
-        eta_disp = f"{eta_k:.4e}" if log_eps > -700 else "< 10^-250"
-        r_disp = f"{math.exp(log_R_next):.4e}" if log_R_next > -700 else f"10^{log10_R:.1f}"
-        print(f"{k:3d} | {nk:4d} | {eps_disp:>18s} | {eta_disp:>18s} | {r_disp:>22s} | {c_eff:20.6f}")
-        rows.append({"k": k, "n_in": nk, "n_out": nk + 4, "log10_R_proven": round(log10_R, 2), "c_eff": round(c_eff, 6)})
-        log_eps = math.log((nk ** 3) / 45.0) + 2.0 * log_eps
-
-    print("\n=== ASYMPTOTIC CONSTANT CERTIFICATE ===")
-    print(f"  L_0 = -ln(1/500)                            = {L0:.6f}")
-    print(f"  Infinite series S = sum ln(n_k^3/45)/2^(k+1) = {tail_sum:.6f}")
-    print(f"  Limit L_k / 2^k >= L_0 - S                  = {c_inf_k:.6f}  (> 0 CERTIFIED!)")
-    print(f"  For all n == 3 (mod 4), n >= 11:  Delta(n) <= exp(-{c_R_7mod4:.4f} * 2^(n/4))")
-    print(f"  For ALL odd n >= 11 (via Thomas): Delta(n) <= exp(-{c_R_all_odd:.4f} * 2^(n/4))")
-    print(f"  In base-2 form: Delta(n) <= 2^(-{c_R_all_odd / math.log(2):.4f} * 2^(n/4)) = 2^(-Omega(2^(n/4)))!")
-
-    cert_out = {
+    cert = {
         "theorem": "Delta(n) <= exp(-c * 2^(n/4)) for all odd n >= 11",
         "base_case": {
             "n0": 7,
             "signs": "+,-,+,-,-,+",
-            "eps_7": "1/500",
-            "L_7_bound": "< 1/4 (exact 0.163018)",
-            "eta_7": 0.686,
+            "eps_7": str(eps_7),
+            "L_7_bound": str(slope),
+            "eta_7": str(7**3 * eps_7),
             "certified_exact_fraction_intervals": True,
         },
         "inductive_step": {
-            "shell": "4-triangle +--+ exact shell: beta = -alpha^2 / (2 + alpha), y_L = (1+alpha)/(2+alpha), r = 1/2",
             "recurrence": "eps_{n+4} = (n^3 / 45) * eps_n^2, L_{n+4} <= 1/2",
             "final_closing_range": "R(n+4) <= (n / 16) * eps_n^2",
         },
-        "proven_constants": {
-            "c_exp_3mod4": round(c_R_7mod4, 6),
-            "c_exp_all_odd": round(c_R_all_odd, 6),
-            "c_base2_all_odd": round(c_R_all_odd / math.log(2.0), 6),
-            "c_safe_explicit": 0.65,
-        },
-        "proven_bounds_table": rows,
+        "normalized_log_lower_bound": str(lower),
+        "proven_constants": constants,
     }
-    out_p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "DOUBLY_EXPONENTIAL_THEOREM_CERT.json")
-    with open(out_p, "w", encoding="utf-8") as f:
-        json.dump(cert_out, f, indent=2)
-    print(f"  Saved theorem certificate to {out_p}")
+    dest = Path(__file__).resolve().parents[1] / "results" / "DOUBLY_EXPONENTIAL_THEOREM_CERT.json"
+    dest.write_text(json.dumps(cert, indent=2) + "\n", encoding="utf-8")
+    print(f"Certified constants: {constants}")
+    print(f"Saved theorem certificate to {dest}")
 
 
 if __name__ == "__main__":
-    eps7, _ = certify_base_case_n7()
-    compute_proven_doubly_exponential_bounds(eps7)
+    compute_proven_doubly_exponential_bounds(*certify_base_case_n7())

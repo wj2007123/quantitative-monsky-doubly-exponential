@@ -38,6 +38,9 @@ and EVERY C^1 equal-area curve alpha = f_n(beta) on [-eps_n, eps_n] satisfying
 
 from __future__ import annotations
 
+if not __debug__:
+    raise RuntimeError("Certification requires assertions. Disable -O and PYTHONOPTIMIZE.")
+
 import json
 import os
 from fractions import Fraction
@@ -88,8 +91,8 @@ def iabs_max(x: Interval) -> Fraction:
 
 
 def poly_to_terms(expr, syms) -> List[Tuple[Tuple[int, ...], Fraction]]:
-    p = sp.Poly(sp.expand(expr), *syms)
-    return [(mon, Fraction(int(c))) for mon, c in p.terms()]
+    p = sp.Poly(sp.expand(expr), *syms, domain=sp.QQ)
+    return [(mon, Fraction(int(c.p), int(c.q))) for mon, c in p.terms()]
 
 
 def eval_poly_iv(terms: List[Tuple[Tuple[int, ...], Fraction]], ivs: List[Interval]) -> Interval:
@@ -185,6 +188,15 @@ def certify_lemma2_and_closing() -> dict:
 
     g1_lo = eval_poly_iv(G1_t, [tau_iv, eta_iv, a_iv, g_iv, (-dw_max, -dw_max), b_iv])
     g1_hi = eval_poly_iv(G1_t, [tau_iv, eta_iv, a_iv, g_iv, (dw_max, dw_max), b_iv])
+    # Issue #1: compare the converted intervals with direct SymPy substitution.
+    # The points are in the claimed box and need not solve the equations.
+    face = [sp.Rational(1, 7), sp.Rational(7, 10), -1, 1, -sp.Rational(1, 40), 0]
+    exact = G1.subs(dict(zip(syms, face)))
+    assert g1_lo[0] <= exact <= g1_lo[1], (exact, g1_lo)
+    point = [tau_iv[1], eta_iv[1], 0, 0, 0, 0]
+    dg = sp.diff(G1, g_bar).subs(dict(zip(syms, point)))
+    assert eval_poly_iv(G1_g_t, [(x, x) for x in point]) == (dg, dg)
+
     g1_dw = eval_poly_iv(G1_dw_t, box)
     assert g1_lo[1] < 0, f"G1(-dw_max) not < 0: {g1_lo}"
     assert g1_hi[0] > 0, f"G1(+dw_max) not > 0: {g1_hi}"
@@ -240,7 +252,7 @@ def certify_lemma2_and_closing() -> dict:
         iadd(imul(dA_db, db_dg), imul(dA_ddw, ddw_dg)),
         iadd(dA_dg, imul(dA_da, imul(da_db, db_dg))),
     )
-    assert iabs_max(fp_next) < Fraction(1, 2), f"|f'_{n+4}| >= 1/2: {fp_next}"
+    assert iabs_max(fp_next) < Fraction(3144, 100000), f"|f'_{n+4}| >= 0.03144: {fp_next}"
 
     # 6. Geometric positivity & non-overlap invariants for the 4-triangle shell
     one_p_a = eval_poly_iv(poly_to_terms(1 + alpha, syms), box)
@@ -253,7 +265,13 @@ def certify_lemma2_and_closing() -> dict:
     yL_iv = eval_rat_iv((1 + ta) / (2 + ta), syms, box)
     assert iabs_max(ta_iv) < Fraction(1, 2), f"|tilde_alpha| >= 1/2: {ta_iv}"
     assert iabs_max(tb_iv) < Fraction(1, 2), f"|tilde_beta| >= 1/2: {tb_iv}"
-    assert yL_iv[0] > Fraction(0) and yL_iv[1] < Fraction(1), f"y_L out of (0,1): {yL_iv}"
+    assert yL_iv[0] > Fraction(470, 1000) and yL_iv[1] < Fraction(531, 1000), f"y_L out of (0.470,0.531): {yL_iv}"
+
+    # S, F, T_new occur in this order, so the two adjoining convex
+    # quadrilaterals have a straight top boundary and meet along EF.
+    top_span = sp.cancel((w + gamma - alpha) / tau)
+    assert eval_rat_iv(top_span, syms, box)[0] > 0
+    assert eval_rat_iv(1 + alpha + beta, syms, box)[0] > 0
 
     # 7. Exact Non-Asymptotic Final Closing Stage (beta = 0, gamma = 0 -> unit square [0,1]^2)
     #    alpha = tau^3 * eta * a_bar, w_close = 4*tau + ((1 + 4*tau)/2) * alpha
@@ -277,7 +295,7 @@ def certify_lemma2_and_closing() -> dict:
 
     # Factor out tau^2 * eta from ta_c so R / (n * eps_n^2) has zero removable 0/0!
     ta_c_scaled = sp.cancel(ta_c / (tau**2 * eta))
-    # R(D_{n+4}) / (n * eps_n^2) = [2 * tau / (1 + 4*tau)] * [ta_c_scaled / (2 + ta_c)]^2
+    # R(D_{n+4}) / (n * eps_n^2) = [2 / (1 + 4*tau)] * [ta_c_scaled / (2 + ta_c)]^2
     # Wait: n = 1/tau, n+4 = (1+4*tau)/tau, n * eps_n^2 = tau^5 * eta^2,
     #       ta_c^2 / (n+4) = tau^4 * eta^2 * ta_c_scaled^2 * tau / (1 + 4*tau) = (tau^5 * eta^2) * ta_c_scaled^2 / (1 + 4*tau)!
     R_ratio_expr = sp.together(2 * ta_c_scaled**2 / ((1 + 4 * tau) * (2 + ta_c) ** 2))
@@ -286,21 +304,7 @@ def certify_lemma2_and_closing() -> dict:
     assert R_ratio_iv[1] < Fraction(1, 16), f"Closing range ratio >= 1/16: {R_ratio_iv}"
 
     print("=== [CERTIFIED] LEMMA 2: NON-ASYMPTOTIC n -> n + 4 CONTRACTION (ALL n >= 7) ===")
-    print("  Compactified box: tau=1/n in [0, 1/7], eta=n^3*eps_n in [0, 7/10], |a_bar|,|g_bar|<=1, |f_n'|<=1/2")
-    print(f"  0. Cleared denominators strictly > 0: den1 >= {float(den1_iv[0]):.4f}, den2 >= {float(den2_iv[0]):.2f}")
-    print(f"  1. G1(-1/40) in [{float(g1_lo[0]):.4f}, {float(g1_lo[1]):.4f}] < 0,  "
-          f"G1(+1/40) in [{float(g1_hi[0]):.4f}, {float(g1_hi[1]):.4f}] > 0,  "
-          f"dG1/ddw in [{float(g1_dw[0]):.4f}, {float(g1_dw[1]):.4f}] > 0")
-    print(f"  2. G2(-1/75) in [{float(g2_lo[0]):.2f}, {float(g2_lo[1]):.2f}] < 0,  "
-          f"G2(+1/1000) in [{float(g2_hi[0]):.2f}, {float(g2_hi[1]):.2f}] > 0")
-    print(f"     det(J)    in [{float(detJ[0]):.2f}, {float(detJ[1]):.2f}] > 0  => UNIQUE C^1 SOLUTION!")
-    print(f"  3. Amplitude bound |alpha_next|/eps_{{n+4}} <= {float(iabs_max(amp_iv)):.6f} < 1  (EXACT for C0=1/45!)")
-    print(f"  4. Inner domain    |beta|/eps_n           <= {float(iabs_max(beta_ratio)):.6f} < 1  (EXACT!)")
-    print(f"  5. Lipschitz bound |f'_{{n+4}}(beta_next)| <= {float(iabs_max(fp_next)):.6f} < 1/2 (EXACT!)")
-    print(f"  6. Shell geometry  |ta| <= {float(iabs_max(ta_iv)):.6f}, |tb| <= {float(iabs_max(tb_iv)):.6f}, "
-          f"y_L in [{float(yL_iv[0]):.6f}, {float(yL_iv[1]):.6f}] subset (0,1) (EXACT!)")
-    print(f"  7. Final closing   R(n+4)/(n*eps_n^2)     <= {float(R_ratio_iv[1]):.6f} < 1/30 < 1/16 (EXACT!)")
-    print("  [PASS] LEMMA 2 & CLOSING STAGE 100% CERTIFIED OVER Q FOR ALL ODD n >= 7!\n")
+    print("  Exact endpoints are stored as rational strings in the certificate.")
 
     cert = {
         "lemma": "Lemma 2 (Non-Asymptotic Inductive Contraction & Final Closing Stage for ALL n >= 7)",
@@ -308,22 +312,24 @@ def certify_lemma2_and_closing() -> dict:
         "recurrence_constant_C0": "1/45",
         "solution_box": {"dw": "[-1/40, 1/40]", "b_bar": "[-1/75, 1/1000]"},
         "certified_bounds": {
-            "G1_lo_max": float(g1_lo[1]),
-            "G1_hi_min": float(g1_hi[0]),
-            "dG1_ddw_min": float(g1_dw[0]),
-            "G2_lo_max": float(g2_lo[1]),
-            "G2_hi_min": float(g2_hi[0]),
-            "detJ_min": float(detJ[0]),
-            "max_abs_alpha_next_over_eps_next": float(iabs_max(amp_iv)),
-            "max_abs_beta_over_eps_n": float(iabs_max(beta_ratio)),
-            "max_abs_fprime_next": float(iabs_max(fp_next)),
-            "max_abs_tilde_alpha": float(iabs_max(ta_iv)),
-            "max_abs_tilde_beta": float(iabs_max(tb_iv)),
-            "yL_interval": [float(yL_iv[0]), float(yL_iv[1])],
-            "closing_R_over_n_eps2_max": float(R_ratio_iv[1]),
+            "G1_lo_max": str(g1_lo[1]),
+            "G1_hi_min": str(g1_hi[0]),
+            "dG1_ddw_min": str(g1_dw[0]),
+            "G2_lo_max": str(g2_lo[1]),
+            "G2_hi_min": str(g2_hi[0]),
+            "detJ_min": str(detJ[0]),
+            "max_abs_alpha_next_over_eps_next": str(iabs_max(amp_iv)),
+            "max_abs_beta_over_eps_n": str(iabs_max(beta_ratio)),
+            "max_abs_fprime_next": str(iabs_max(fp_next)),
+            "max_abs_tilde_alpha": str(iabs_max(ta_iv)),
+            "max_abs_tilde_beta": str(iabs_max(tb_iv)),
+            "yL_interval": [str(yL_iv[0]), str(yL_iv[1])],
+            "closing_R_over_n_eps2_max": str(R_ratio_iv[1]),
         },
         "certified_exact_fraction_intervals": True,
     }
+    for name, bound in cert["certified_bounds"].items():
+        print(f"  {name} = {bound}")
     out_p = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
         "results",
