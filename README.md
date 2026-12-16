@@ -145,7 +145,7 @@ AI coding and mathematical-reasoning assistants were used during the exploration
 
 - P. Monsky (1970), *On Dividing a Square Into Triangles*, Amer. Math. Monthly 77(2), 161–164.
 - K. Mansow (2003), *Ungerade Triangulierungen eines Quadrats von kleiner Diskrepanz*, Diplomarbeit, TU Berlin.
-- B. Schulze (2011), *On the area differences of dissections of a square into an odd number of triangles*, Discrete Comput. Geom.
+- B. Schulze (2011), *On the area discrepancy of triangulations of squares and trapezoids*, Electron. J. Combin. 18(1), Paper 137, 16 pp.
 - J.-P. Labbé, G. Rote, G. M. Ziegler (2020), *Area Difference Bounds for Dissections of a Square into an Odd Number of Triangles*, Experimental Mathematics 29(3), 253–275 ([arXiv:1708.02891](https://arxiv.org/abs/1708.02891)).
 - M. Li (2026), *Exact Area-Range Minima in the Quantitative Monsky Problem for Five and Seven Triangles*, [arXiv:2609.22693](https://arxiv.org/abs/2609.22693).
 - W. Ji (2026), *Quantitative Monsky Problem ($n = 9$): Certified $17.54\times$ Improved Upper Bound and Exact Fixed-Topology Minimax Proof*, Zenodo, [10.5281/zenodo.25288391](https://doi.org/10.5281/zenodo.25288391).
