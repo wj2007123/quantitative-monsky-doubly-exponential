@@ -7,7 +7,7 @@ Independently verifies with 100% zero floating-point error:
   1. Global n = 11 champion (< 4.152e-6, Mansow 2003)
   2. Global n = 13 champion (< 3.513e-6, Thomas-inherited Mansow 2003)
   3. Global n = 15 champion (< 1.0574e-6, LRZ 2020 Table 2)
-  4. Complete Doubly-Exponential Certified Ladder (n = 11 .. 31, down to < 10^-130!)
+  4. Complete Doubly-Exponential Certified Ladder (n = 11 .. 31, down to < 6.296e-127)
 
 Mathematical checks performed on EVERY dissection (exact Fraction arithmetic):
   - All vertices lie inside [0, 1]^2
@@ -18,6 +18,9 @@ Mathematical checks performed on EVERY dissection (exact Fraction arithmetic):
 """
 
 from __future__ import annotations
+
+if not __debug__:
+    raise RuntimeError("Certification requires assertions. Disable -O and PYTHONOPTIMIZE.")
 
 import json
 import math
@@ -146,6 +149,13 @@ def verify_record(rec: Dict, benchmark_frac: Fraction | None = None) -> Tuple[bo
     n = rec["n"]
     nodes = rec["nodes"]
     triangles = rec["triangles"]
+    assert type(n) is int and n > 0
+    assert len(nodes) == rec["N"] >= 4
+    assert all(node["kind"] == "corner" for node in nodes[:4])
+    assert all(isinstance(s, str) for s in rec["u_fraction"])
+    for node in nodes[4:]:
+        if node["kind"] == "aff":
+            assert all(type(i) is int and 0 <= i < len(nodes) for i in (node["a"], node["b"]))
     u_frac = [Fraction(s) for s in rec["u_fraction"]]
     assert len(triangles) == n
 
@@ -160,6 +170,7 @@ def verify_record(rec: Dict, benchmark_frac: Fraction | None = None) -> Tuple[bo
     ccw_tris = []
     areas = []
     for t_i, (i, j, k) in enumerate(triangles):
+        assert all(type(idx) is int and 0 <= idx < len(coords) for idx in (i, j, k))
         p0, p1, p2 = coords[i], coords[j], coords[k]
         da = orient2d(p0, p1, p2)
         assert da != zero, f"Triangle {t_i} is degenerate!"
@@ -185,6 +196,29 @@ def verify_record(rec: Dict, benchmark_frac: Fraction | None = None) -> Tuple[bo
     return True, r_exact
 
 
+# Strict rational upper bounds, rounded upward from the exact ranges.
+# Keep the manifest independent of self-reported JSON metadata.
+RANGE_LIMITS = {
+    11: Fraction("5.682252481212e-8"),
+    13: Fraction("3.595180915977e-9"),
+    15: Fraction("7.939526194178e-12"),
+    17: Fraction("7.186796874762e-15"),
+    19: Fraction("7.383125472266e-20"),
+    21: Fraction("1.159523459118e-25"),
+    23: Fraction("2.177731471393e-35"),
+    25: Fraction("9.008757112265e-47"),
+    27: Fraction("5.078575879615e-66"),
+    29: Fraction("1.334448595834e-88"),
+    31: Fraction("6.295566583640e-127"),
+}
+
+
+def verify_ladder(ladder):
+    if [rec["n"] for rec in ladder] != list(RANGE_LIMITS):
+        raise ValueError("Expected exactly one entry for every odd n from 11 to 31, in order")
+    return [verify_record(rec, RANGE_LIMITS[rec["n"]])[1] for rec in ladder]
+
+
 def main():
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 
@@ -194,11 +228,12 @@ def main():
         ("CHAMPION_n13_CERTIFIED.json", Fraction(3513, 10**9), "Inherited Mansow 3.513e-6"),
         ("CHAMPION_n15_CERTIFIED.json", Fraction(10574, 10**10), "LRZ (2020) Table 2 1.0574e-6"),
     ]
-    for fname, bfrac, blabel in benchmarks:
+    for n, (fname, bfrac, blabel) in zip((11, 13, 15), benchmarks):
         path = os.path.join(base, fname)
         with open(path, "r", encoding="utf-8") as f:
             rec = json.load(f)
-        ok, r_ex = verify_record(rec, bfrac)
+        assert rec["n"] == n
+        _, r_ex = verify_record(rec, min(bfrac, RANGE_LIMITS[n]))
         ratio = float(bfrac / r_ex)
         print(
             f"  [PASS | EXACT_RATIONAL] n={rec['n']:2d} | {rec['name']:30s} "
@@ -210,8 +245,7 @@ def main():
     with open(ladder_path, "r", encoding="utf-8") as f:
         ladder = json.load(f)
 
-    for rec in ladder:
-        ok, r_ex = verify_record(rec)
+    for rec, r_ex in zip(ladder, verify_ladder(ladder)):
         print(
             f"  [PASS | EXACT_RATIONAL] n={rec['n']:2d} | pairs={rec['n']*(rec['n']-1)//2:3d} "
             f"| {rec['name']:32s} | R = {format_fraction_sci(r_ex)}"

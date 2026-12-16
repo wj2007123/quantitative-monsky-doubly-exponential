@@ -14,11 +14,11 @@ $$\Delta(n) := \min_{D \in \mathcal{D}_n} \left(\max_{1 \le i \le n} a_i - \min_
 
 ## Main Theorem
 
-**Theorem (Doubly-Exponential Upper Bound).** *For every odd integer $n \ge 11$, there exists an explicit $90^\circ$-rotated 4-triangle spiral dissection of the unit square $[0,1]^2$ into $n$ nondegenerate triangles satisfying*
+**Theorem (Doubly-Exponential Upper Bound).** *For every odd integer $n \ge 11$, there exists a recursive spiral dissection (with a two-triangle strip when $n \equiv 1 \pmod 4$) of the unit square $[0,1]^2$ into $n$ nondegenerate triangles satisfying*
 
 $$\Delta(n) \le \exp\!\bigl(-c \cdot 2^{n/4}\bigr) = 2^{-\Omega(2^{n/4})},$$
 
-*with explicitly certified constants $c = 0.9281$ for all $n \equiv 3 \pmod{4}$ ($n \ge 11$) and $c = 0.6563$ (i.e., $\Delta(n) \le 2^{-0.9468 \cdot 2^{n/4}}$) for all odd $n \ge 11$.*
+*with explicitly certified constants $c = 0.9281$ for all $n \equiv 3 \pmod{4}$ ($n \ge 11$) and $c = 0.6563$ (also implying $\Delta(n) \le 2^{-0.9468 \cdot 2^{n/4}}$) for all odd $n \ge 11$.*
 
 Combined with the real-algebraic-geometry doubly-exponential lower bound $\Delta(n) \ge 1/2^{O(9^n n^2)} = 2^{-2^{O(n)}}$ of Labbé, Rote, and Ziegler (*Experimental Mathematics* 29(3), 2020; [arXiv:1708.02891](https://arxiv.org/abs/1708.02891)), this closes the gap between their superpolynomial upper bound $2^{-\Omega(\log^2 n)}$ and doubly-exponential lower bound, pinning down the exact double-logarithmic order:
 
@@ -39,21 +39,21 @@ The proof closes cleanly in three lemmas plus elementary monotonicity:
    $$\beta = -\frac{\alpha^2}{2+\alpha}, \qquad L_1 = \left(0, \frac{1+\alpha}{2+\alpha}\right), \qquad R_1 = \frac{Q+T}{2}$$
    yields 4 triangles $(P,Q,L_1),(Q,R_1,L_1),(R_1,T,L_1),(L_1,T,S)$ of **identically equal area** $\frac{1+\alpha}{2(2+\alpha)}$, squaring a horizontal shear $\alpha$ into a perpendicular vertical tilt $\beta = O(\alpha^2)$. At the final rectangular closing stage ($\beta = 0$), setting $y_L = \frac{1+\alpha}{2+\alpha}$ places the mean area $A_{\mathrm{tot}}/4$ exactly at the midpoint of $[A_1, A_2]$ with normalized range $\frac{\alpha^2}{2(2+\alpha)^2} \sim \frac{\alpha^2}{8}$.
 2. **Lemma 2 — Uniform Non-Asymptotic $n \mapsto n+4$ Contraction for ALL $n \ge 7$ (`src/prove_lemma2_nonasymptotic.py`):**
-   Gluing the 4-triangle shell collinearly along the top line $SF$ (zero kink) to an inner equal-area $n$-dissection curve $\alpha = f_n(\beta)$ and applying the area-preserving $90^\circ$ reflection $(x,y) \mapsto (y,x)$ produces the coupled area-matching and shell-closure system. Compactifying all $n \ge 7$ via $\tau = 1/n \in [0, 1/7]$ and $\eta = n^3 \varepsilon_n \in [0, 7/10]$, **pure `fractions.Fraction` interval arithmetic** proves uniformly for every $n \ge 7$:
+   Gluing the 4-triangle shell along $EF$ while extending $SF$ collinearly, starting from an inner equal-area $n$-dissection curve $\alpha = f_n(\beta)$ and rescaling horizontally before applying the diagonal reflection $(x,y) \mapsto (y,x)$ produces the coupled area-matching and shell-closure system. Compactifying all $n \ge 7$ via $\tau = 1/n \in [0, 1/7]$ and $\eta = n^3 \varepsilon_n \in [0, 7/10]$, **pure `fractions.Fraction` interval arithmetic** proves uniformly for every $n \ge 7$:
    - Unique $C^1$ solution via 1D IVT + strictly positive Jacobian determinant $\det J \ge 1.06 \times 10^7 > 0$;
    - Amplitude contraction $\varepsilon_{n+4} = \frac{n^3}{45}\varepsilon_n^2$ (`|alpha_next|/eps_{n+4} <= 0.9535 < 1`), inner domain containment (`|beta|/eps_n <= 0.0094 < 1`), and $\eta_{n+4} < 0.043 < 7/10$;
-   - Slope preservation $|f'_{n+4}| \le 0.0314 < 1/2$, geometric positivity $y_L \in [0.471, 0.531] \subset (0,1)$, and strict half-plane separation across the gluing segment $EF$;
+   - Slope preservation $|f'_{n+4}| \le 0.03144 < 1/2$, geometric positivity $y_L \in [0.470, 0.531] \subset (0,1)$, and strict half-plane separation across the gluing segment $EF$;
    - Final unit-square closing stage bound $R(n+4) \le \frac{n}{30}\varepsilon_n^2 < \frac{n}{16}\varepsilon_n^2$ for all $n \ge 7$.
 3. **Lemma 3 — Exact Rational Interval Base Case at $n_0 = 7$ & Tail Sum (`src/certify_doubly_exponential_theorem.py`):**
-   Pure `Fraction` interval arithmetic on the exact degree-6 bivariate closure polynomial $\Psi_7^+(\alpha,\beta)=0$ of the 7-triangle $(+,-,+,-,-,+)$ dissection over $[-1/500, 1/500]^2$ certifies $|f_7(\beta)| \le 1/500$, $|f'_7(\beta)| \le 0.1631 < 1/4$, and all geometric positivity inequalities. Combining with the elementary strip monotonicity $\Delta(n+2) \le \frac{n}{n+2}\Delta(n)$ yields $\Delta(n) \le \exp(-0.6563 \cdot 2^{n/4})$ for all odd $n \ge 11$.
+   Pure `Fraction` interval arithmetic on the exact degree-6 bivariate closure polynomial $\Psi_7^+(\alpha,\beta)=0$ of the 7-triangle $(+,-,+,-,-,+)$ dissection over $[-1/501, 1/501]^2$ certifies $|f_7(\beta)| \le 1/501$, $|f'_7(\beta)| \le 0.1631 < 1/4$, and all geometric positivity inequalities. Combining with the elementary strip monotonicity $\Delta(n+2) \le \frac{n}{n+2}\Delta(n)$ yields $\Delta(n) \le \exp(-0.6563 \cdot 2^{n/4})$ for all odd $n \ge 11$.
 
 ---
 
-## Certified Exact Rational World Records ($n = 11 \ldots 31$)
+## Certified constructions ($n = 11 \ldots 31$)
 
-Every dissection below is certified by our **zero-dependency Python standard-library verifier** (`verify_records_standalone.py`, exact `fractions.Fraction`): all vertices inside $[0,1]^2$, strictly positive triangle areas, exact sum of areas $= 1$, and all $\binom{n}{2}$ pairs strictly interior-disjoint via the exact 2D Minkowski Separating Axis Theorem (SAT).
+The standalone verifier checks 14 rational entries representing 11 distinct dissections. The three champion files repeat the first three ladder geometries. It checks containment, positive areas, exact area sum and pairwise separation. The additional runner-up and algebraic example are checked by [the audit scripts](audit/README.md). H/L labels describe approximate clusters in the rational examples. The comparison column cites selected reference values, without claiming global optimality or priority.
 
-| $n$ | Previous Public Record | **Certified New Record $R$** | Improvement Factor | Construction / Seed | Certificate |
+| $n$ | Published comparison | **Range $R$ (approx.)** | Ratio to comparison | Construction / Seed | Certificate |
 |---:|---|---:|---:|---|---|
 | **11** | Mansow (2003) `1212221`: `4.152e-6` | **`5.682252481211e-8`** | **$73.1\times$** | Primitive $N=11, B=6, t=3, j=2$ ($6H+5L$) | `CHAMPION_n11_CERTIFIED.json` |
 | **11** *(2nd)* | same | **`1.279826881267e-7`** | **$32.4\times$** | Primitive $N=11, B=7, t=2, j=2$ (seed for $n=15..31$) | `RUNNERUP_n11_CERTIFIED.json` |
@@ -94,6 +94,10 @@ Runs all five independent certification stages:
 4. **Stage 4 (`src/prove_lemma2_nonasymptotic.py`)**: Exact `Fraction` interval proof of Lemma 2 uniformly for ALL integers $n \ge 7$ (compactified box $\tau = 1/n \in [0, 1/7]$, $\eta = n^3\varepsilon_n \in [0, 7/10]$) and the non-asymptotic unit-square closing stage.
 5. **Stage 5 (`src/certify_doubly_exponential_theorem.py`)**: Exact `Fraction` interval certification of Lemma 3 ($n_0 = 7$ base case) and explicit asymptotic constants $c = 0.9281$ ($n \equiv 3 \pmod 4$) and $c = 0.6563$ (all odd $n \ge 11$).
 
+### Cross-checks for the proof and examples
+
+Run `python audit/run.py` and `python -m unittest discover -s tests -p test_certification.py` from the repository root. [Audit notes](audit/README.md) explain the independent checks, the choice of radius $1/501$, the rational certificate format and how to reproduce the earlier rounding issue.
+
 ### Optional: Compiling the C++17 $n = 11$ Topology Search Engine
 The $n = 11$ champions were discovered by screening **24,779,009** unique topologies across all five layers $N \in \{9, 10, 11, 12, 13\}$ (`src/cpp/search_n11.cpp`):
 ```bash
@@ -117,7 +121,7 @@ g++ -O3 -march=native -std=c++17 -pthread src/cpp/search_n11.cpp -o src/cpp/sear
 │   ├── prove_lemma2_nonasymptotic.py         # Stage 4: Lemma 2 exact Fraction proof (all n >= 7)
 │   ├── prove_base_case_n7_exact.py           # Exact derivation of Psi_7^+(alpha, beta) = 0
 │   ├── certify_doubly_exponential_theorem.py # Stage 5: Lemma 3 base case & explicit constants
-│   ├── certify_algebraic_7plus4.py           # Irreducible deg-10 Q(r_*) certificate for n=11
+│   ├── certify_algebraic_7plus4.py           # Search prototype. For verification use audit/algebraic.py
 │   ├── check_higher_shells.py                # Optimality of m=4 among 2^k-triangle shells
 │   ├── build_certified_ladder.py             # Constructive n=11..31 spiral ladder builder
 │   ├── plot_champions_and_scaling.py / generate_all_figures.py
