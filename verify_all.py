@@ -13,6 +13,9 @@ Runs 5 independent certification stages:
 
 from __future__ import annotations
 
+if not __debug__:
+    raise RuntimeError("Certification requires assertions. Disable -O and PYTHONOPTIMIZE.")
+
 import os
 import subprocess
 import sys
