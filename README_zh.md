@@ -1,3 +1,5 @@
+**[V3 论文与验证代码 · DOI 10.5281/zenodo.25324227](https://doi.org/10.5281/zenodo.25324227)** · [下载 v3.0.0](https://github.com/wj2007123/quantitative-monsky-doubly-exponential/releases/tag/v3.0.0)
+
 # 定量 Monsky 问题的双指数上界
 
 [英文说明](README.md) · [论文 PDF](paper/Monsky-A-v3-review.pdf) · [LaTeX 源码](paper/Monsky-A-v3-review.tex) · [独立审计说明](audit/README.md)

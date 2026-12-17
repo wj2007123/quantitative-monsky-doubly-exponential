@@ -1,3 +1,5 @@
+**[V3 manuscript and verification software · DOI 10.5281/zenodo.25324227](https://doi.org/10.5281/zenodo.25324227)** · [Download v3.0.0](https://github.com/wj2007123/quantitative-monsky-doubly-exponential/releases/tag/v3.0.0)
+
 # A doubly-exponential upper bound for the quantitative Monsky problem
 
 [简体中文](README_zh.md) · [Manuscript (PDF)](paper/Monsky-A-v3-review.pdf) · [LaTeX](paper/Monsky-A-v3-review.tex) · [Audit notes](audit/README.md)
