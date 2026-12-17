@@ -1,6 +1,8 @@
+**[V3 manuscript and verification software · DOI 10.5281/zenodo.25324227](https://doi.org/10.5281/zenodo.25324227)** · [Download v3.0.0](https://github.com/wj2007123/quantitative-monsky-doubly-exponential/releases/tag/v3.0.0)
+
 # Quantitative Monsky Problem: Doubly-Exponential Upper Bound and Certified Exact Rational Records ($n = 11\ldots 31$)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25292557.svg)](https://doi.org/10.5281/zenodo.25292557)
+Previous archive (v1.0.0) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25292557.svg)](https://doi.org/10.5281/zenodo.25292557)
 
 **English** | [简体中文](README_zh.md)
 

@@ -1,6 +1,8 @@
+**[V3 论文与验证代码 · DOI 10.5281/zenodo.25324227](https://doi.org/10.5281/zenodo.25324227)** · [下载 v3.0.0](https://github.com/wj2007123/quantitative-monsky-doubly-exponential/releases/tag/v3.0.0)
+
 # 定量 Monsky 问题：匹配下界的双指数上界定理与 $n = 11 \ldots 31$ 已验证的剖分
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25292557.svg)](https://doi.org/10.5281/zenodo.25292557)
+旧版 v1.0.0 存档 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25292557.svg)](https://doi.org/10.5281/zenodo.25292557)
 
 [English](README.md) | **简体中文**
 
