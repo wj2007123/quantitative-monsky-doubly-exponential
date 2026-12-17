@@ -1,0 +1,393 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,microtype}
+\usepackage[colorlinks=true,allcolors=teal]{hyperref}
+\definecolor{navy}{RGB}{24,52,76}
+\definecolor{sea}{RGB}{0,110,106}
+\definecolor{rust}{RGB}{170,70,30}
+\hypersetup{pdftitle={A doubly-exponential upper bound for the quantitative Monsky problem},pdfauthor={Wangkailai Ji}}
+\pagestyle{myheadings}
+\markright{\small\textcolor{sea}{W. Ji}\quad\textcolor{navy}{Quantitative Monsky problem}\hfill\textcolor{sea}{V3 review}\quad}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sq}{[0,1]^2}
+\newcommand{\qf}{\mathcal Q}
+\newcommand{\dd}{\Delta}
+\newcommand{\R}{\mathbb R}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{sea}#1.}\enspace}
+\newcommand{\parthead}[2]{\noindent{\color{sea}\small\bfseries #1}\par\smallskip{\color{navy}\LARGE\bfseries #2}\par\medskip}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent\textcolor{sea}{\small\bfseries DISCRETE GEOMETRY\hfill V3 REVIEW \ \ / \ \ 17 DECEMBER 2026}
+\par\smallskip\hrule\bigskip
+\noindent{\LARGE\bfseries\color{navy} A Doubly-Exponential Upper Bound for the\\[3pt] Quantitative Monsky Problem\par}
+\medskip
+\noindent Wangkailai Ji \quad{\small Zhejiang University}
+\bigskip
+
+\noindent\textbf{Abstract.}
+For each odd $N\ge11$ we construct, by an existence argument, a dissection of the unit square into $N$ triangles with area range less than $2^{-1.10\,2^{N/4}}$. Vertices may lie inside other edges. The key is to equidissect a slightly tilted quadrilateral, then attach four triangles along a side. A quadratic relation between the two tilts allows the distortion to be squared at each step. A single application of Brouwer's fixed point theorem matches all the layers. The main proof is analytic. Appendix A gives a separate computer-assisted bound. We also give a dyadic discretization and separate rational examples for odd $11\le N\le31$.
+
+\topic{The problem}
+Let $D$ be a covering of $\sq$ by $N$ closed nondegenerate triangles contained in the square, with disjoint interiors. We allow T-junctions. For their areas $s_i$, put
+\[
+ R(D)=\max_i s_i-\min_i s_i,\qquad \Delta(N)=\inf_D R(D).
+\]
+Monsky \cite{monsky} ruled out $R(D)=0$ for odd $N$. Labb\'e, Rote and Ziegler \cite{lrz} gave a doubly-exponential lower bound and a superpolynomial upper bound, and discussed a heuristic for exponential decay. Li \cite{li} studies exact minima at small $N$. Here we address the asymptotic gap.
+
+\begin{theorem}\label{main}
+For $k\ge0$ and $N\in\{11+4k,13+4k\}$ there is a dissection with dyadic rational coordinates satisfying
+\[
+ R(D)< B_k:=\left(\frac{21}{32000}\right)^{2^k}
+       < 2^{-(21/2)2^k}< 2^{-1.10\,2^{N/4}}.
+\]
+\end{theorem}
+\begin{corollary}\label{asym}
+Along the odd integers, $\log\log(1/\Delta(N))=\Theta(N)$. In fact, for $h_N=N^{-1}\log_2\log_2(1/\Delta(N))$,
+\[
+ \tfrac14\le\liminf h_N\le\limsup h_N\le\log_2 9 .
+\]
+\end{corollary}
+\begin{proof}
+Theorem~\ref{main} gives the first inequality. The unit square satisfies the hypotheses of \cite[Theorem 5.3, arXiv v3]{lrz}, so $\Delta(N)\ge 2^{-O(9^N N^2)}$. Taking two logarithms gives the last inequality.
+\end{proof}
+\topic{Proof strategy}
+Start with seven triangles, attach $k$ equal-area layers and use one final layer to close a rectangle. The final layer is the only source of area variation before rounding. Two more triangles handle the second residue class. No optimality or limit for $h_N$ is asserted.
+
+\newpage
+\parthead{1 \quad THE SEED}{A scalar equation for seven equal areas}
+Write $\qf(a,b)$ for the quadrilateral in cyclic order
+\[
+ P=(0,0),\quad E=(1,0),\quad F=(1+a,1+b),\quad S=(0,1).
+\]
+The four turns have determinants $1,1+b,1+a+b,1+a$ in cyclic order starting at $P$. We use only strictly convex instances. Its area is $(2+a+b)/2$.
+\begin{lemma}\label{seed}
+On $-1/560\le a\le0$, $-10^{-5}\le b\le0$ there is a continuous residual $G(a,b)$ whose zeros yield an equidissection of $\qf(a,b)$ into seven triangles. For every such $b$,
+$G(-1/560,b)<0<G(0,b)$.
+\end{lemma}
+\begin{proof}
+Set $t=(2+a+b)/14$. Cut off the triangle $SRF$ of area $t$ by taking
+\[
+ u=1-\frac{2+a+b}{7(1+a+b)},\qquad R=E+u(F-E),\qquad r=R_y=u(1+b).
+\]
+Indeed $\area(SEF)=(1+a+b)/2$. The line $SR$ meets the horizontal axis at $O=(D,0)$, where $D=(1+ua)/(1-r)$. Throughout the box $.71<u<.72$, $.70<r<.72$, $D>3$. Thus $C=D/2>6t$. Put
+\[
+ x=t/C=\frac{(2+a+b)(1-r)}{7(1+ua)},\qquad
+ p(x)=\frac{(1-x)(1-3x)(1-6x)}{(1-2x)(1-5x)},\qquad G=p(x)-r .
+\]
+Starting with $OPS$, shrink one of the two sides from $O$ by the factor $\rho_i=(1-ix)/(1-(i-1)x)$ at step $i$. Keep the other side fixed and join the two new endpoints. This removes one triangle of area $t$. Shrink $OS$ at steps $1,3,6$ and $OP$ at $2,4,5$. All factors lie in $(0,1)$. If $G=0$, the top ratio is $\rho_1\rho_3\rho_6=r=OR/OS$. The product of all factors is
+\[
+ 1-6x=\area(OER)/C=r(D-1)/D,
+\]
+since $PERS$ has area $6t$. Hence the bottom endpoint is $E$. The nested cuts remove precisely $PERS$, leaving $OER$ outside the dissection.
+
+For the signs, $p$ decreases on $(0,1/6)$ since its three factors $\rho_i$ do. At fixed $a$ write $d=10^{-5}$, $l=u(a,-d)$ and $h=u(a,0)$. Since $u$ increases with $b$, we have $L=l(1-d)\le r\le H=h$ and
+\[
+ X_-=\frac{(2+a-d)(1-H)}{7(1+al)}\le x\le
+ X_+=\frac{(2+a)(1-L)}{7(1+ah)} .
+\]
+Direct substitution gives the following rational comparisons (finite decimals are exact):
+\[
+\begin{array}{rl}
+ a=-1/560:&p(X_-)<.714014<.714021<L,\\
+ a=0:&p(X_+)>.714446>.714286>H .
+\end{array}
+\]
+These strict inequalities give both signs.
+\end{proof}
+\begin{center}
+\begin{tikzpicture}[x=1.17cm,y=1.04cm,line width=.7pt,draw=navy,font=\small]
+\coordinate (P) at (0,0);\coordinate (S) at (0,1.93);
+\coordinate (F) at (5.6,1.93);\coordinate (E) at (5.6,0);
+\coordinate (R) at (5.6,1.37857);
+\coordinate (X) at (1.60,1.77245);\coordinate (Y) at (3.36,1.59914);
+\coordinate (I) at (1.74,0);\coordinate (J) at (3.64,0);
+\fill[sea!12] (P)--(S)--(X)--cycle (I)--(X)--(Y)--cycle (J)--(E)--(Y)--cycle;
+\fill[rust!15] (S)--(F)--(R)--cycle;
+\draw (P) node[below]{$P$}--(E) node[below]{$E$}--(F) node[above]{$F$}--(S) node[above]{$S$}--cycle;
+\draw (S)--(R) node[right]{$R$};
+\draw (P)--(X)--(I)--(Y)--(J) (Y)--(E);
+\foreach \xx/\yy/\i in {.52/1.2/1,1.11/.58/2,2.24/1.09/3,2.93/.52/4,4.2/.52/5,4.86/.99/6}
+{\node at (\xx,\yy) {\i};}
+\node[rust] at (4.5,1.73) {cap};
+\end{tikzpicture}
+\quad\parbox[b]{.38\linewidth}{\small\color{navy}The seed, schematically. Numbers give the cutting order. Each cut advances one endpoint of the moving segment. The intercept $O$ is off the page to the right.}
+\end{center}
+
+\newpage
+\parthead{2 \quad LOCAL GEOMETRY}{A four-triangle layer and its attachment}
+\begin{center}
+\begin{tikzpicture}[scale=.88,draw=navy,line width=.8pt,font=\small]
+\begin{scope}
+\coordinate (P) at (0,0);\coordinate (E) at (3.7,0);
+\coordinate (F) at (4.5,2.75);\coordinate (S) at (0,2.81);
+\coordinate (L) at (0,1.54);\coordinate (M) at (4.1,1.375);
+\fill[sea!12] (P)--(E)--(L)--cycle (S)--(L)--(F)--cycle;
+\fill[rust!10] (E)--(F)--(L)--cycle;
+\draw (P)--(E)--(F)--(S)--cycle;
+\draw (E)--(L)--(F) (L)--(M);
+\foreach \p/\pos in {P/below,E/below,F/above,S/above,L/left,M/right}
+{\fill[navy] (\p) circle(1.6pt) node[\pos] {$\p$};}
+\node at (1.3,.52) {$U$};\node at (1.4,2.33) {$U$};
+\node at (2.8,1.05) {$V$};\node at (2.9,1.88) {$V$};
+\end{scope}
+\begin{scope}[xshift=7.3cm]
+\fill[navy!6] (0,0)--(3.5,0)--(3.1,2.69)--(0,3)--cycle;
+\fill[sea!14] (3.5,0)--(5.5,0)--(5.4,2.46)--(3.1,2.69)--cycle;
+\draw (0,0) node[below]{$P$}--(3.5,0) node[below]{$E$}--(5.5,0) node[below]{$U_0$}--(5.4,2.46) node[above]{$V_0$}--(3.1,2.69) node[above]{$F$}--(0,3) node[above]{$S$}--cycle;
+\draw[sea,very thick] (3.5,0)--(3.1,2.69);
+\node at (1.6,1.35) {$\qf(a,b)$};
+\node[sea] at (4.36,1.3) {layer};
+\end{scope}
+\end{tikzpicture}
+\par\small\textcolor{navy}{Local area pairs (left) and the shared edge $EF$ (right). Tilts are exaggerated.}
+\end{center}
+\topic{Local formula}
+In a fresh copy $\qf(A,B)$, with $|A|,|B|<1/2$, set $L=(0,(1+A)/(2+A))$ and $M=(E+F)/2$. Join $L$ to $E,M,F$. Convexity proves this partitions the quadrilateral. The two triangles incident to $P,S$ have equal areas by their bases on $PS$. The other two are equal by bisection of $EF$. Their respective areas are
+\[
+ U=\frac{1+A}{2(2+A)},\qquad V=\frac{2+A+B}{4}-U,\qquad
+ V-U=\frac{A^2+(2+A)B}{4(2+A)} .
+\]
+Thus $B=-A^2/(2+A)$ makes all four areas equal. When $B=0$ their mean is $(U+V)/2$, and the range divided by the layer area is $A^2/[2(2+A)^2]$.
+
+\topic{Matching two consecutive quadrilaterals}
+Suppose the inner piece is $\qf(a,b)$ with $n$ triangles of equal area. Write $a',b'$ for the desired parameters after attachment, scaling and reflection. Define
+\begin{align}
+ H&=(1+4/n)\frac{2+a+b}{2+a'+b'},\qquad w=H-1,\qquad \gamma=Hb', \label{width}\\
+ U_0&=(H,0),\qquad V_0=(H+\gamma,1+b(H+\gamma)/(1+a)).\nonumber
+\end{align}
+The points $S,F,V_0$ are collinear. The map $(x,y)\mapsto(y,x/H)$ takes the outer quadrilateral $PU_0V_0S$ to $\qf(a',b')$ provided
+\begin{equation}
+ a'=\frac{bH(1+b')}{1+a}. \label{forward}
+\end{equation}
+At equality the outer area is $H(2+a'+b')/2=(1+4/n)\area(\qf(a,b))$. Hence the mean area in the new layer matches each inner triangle.
+
+In the frame based at $E$ with vectors $(w,0)$ and $(a,1+b)$, the coordinates of $V_0$ are $(1+A,1+B)$, where
+\begin{equation}
+ D_*=w+\gamma-a,\qquad B=\frac{bD_*}{(1+a)(1+b)},\qquad
+ A=\frac{\gamma-a(1+B)}{w}. \label{local}
+\end{equation}
+Solving $B=-A^2/(2+A)$ for the leading factor $b$ gives the second matching equation
+\begin{equation}
+ b=-\frac{A^2(1+a)(1+b)}{(2+A)D_*}. \label{back}
+\end{equation}
+Its right side still depends on $b$. We will solve both equations simultaneously.
+\newpage
+\parthead{3 \quad SIMULTANEOUS MATCHING}{A fixed point for any finite number of layers}
+\begin{lemma}\label{fixed}
+Set $n_j=7+4j$, $e_0=1/560$ and $e_{j+1}=n_j^3 e_j^2/75$. For every $k\ge0$ some $\qf(a_k,0)$ with $-e_k\le a_k\le0$ admits an equidissection into $n_k$ triangles.
+\end{lemma}
+\begin{proof}
+Fix $k$ and prescribe $b_k=0$. Our domain is a closed box in $\R^{2k+1}$:
+\[
+ -e_j\le a_j\le0\quad(0\le j\le k),\qquad
+ -n_j^3e_j^2/120\le b_j\le0\quad(0\le j<k).
+\]
+Writing $\eta_j=n_j^3 e_j$ gives $\eta_0<5/8$ and
+$\eta_{j+1}=(1+4/n_j)^3\eta_j^2/75<5/8$ by induction. In particular $e_{j+1}\le e_j/120$, $|b_j|\le e_j/192$ and $|b_0|<10^{-5}$.
+
+\topic{The map}
+Update $a_0$ to the projection of $a_0-G(a_0,b_0)$ onto $[-e_0,0]$. For each $j<k$, use unprimed variables at $j$ and primed variables at $j+1$. Compute \eqref{width} and \eqref{local} from the original point of the box. Update $a_{j+1}$ to the right side of \eqref{forward} and $b_j$ to the right side of \eqref{back}. There is exactly one rule for each free coordinate.
+
+\topic{Bounds for the map}
+Suppress the index $j$ and put $n=n_j$, $e=e_j$. We have $ne=\eta_j/n^2<.013$, $e<.002$, and $|a'|,|b'|\le e/120$. From \eqref{width},
+\[
+ |w-4/n|\le\frac{11}{7}\frac{(1+1/192+2/120)e}{2-2e/120}<.82e<.05/n .
+\]
+Thus $3.95/n<w<4.05/n$ and $H/(1+a)<1.60$. The update for $a'$ is nonpositive with magnitude at most $1.60\,n^3 e^2/120=e_{j+1}$.
+Since $-1.60e/120\le\gamma\le0$, we have $|\gamma|<.001w$, and
+\[
+ .999w<D_*\le w+e,\qquad
+ |B|\le\frac{(e/192)(4.05/7+e)}{(1-e)^2}<.001 .
+\]
+Now $B\le0$. Both $\gamma$ and $a(1+B)$ belong to $[-e,0]$. Their difference has absolute value at most $e$, so $|A|\le e/w<.004$. The update for $b$ is nonpositive with magnitude at most
+\[
+ \frac{e^2}{1.99\cdot .999\,w^3}
+ <\frac{n^3e^2}{120},\qquad 1.99\cdot .999\cdot3.95^3>120 .
+\]
+
+\topic{Realization}
+This continuous self-map has a fixed point by Brouwer's theorem. Lemma~\ref{seed} excludes both endpoints for $a_0$, so $G=0$. This also handles $k=0$. At each step the outer quadrilateral is convex by \eqref{forward} and the box bounds. Since $w,D_*>0$, $E,F$ are interior to opposite outer sides. The chord $EF$ therefore cuts off precisely the new layer, whose frame has determinant $w(1+b)>0$. Equation~\eqref{back} equalizes its four triangles, and \eqref{width} matches the inner areas. Applying the affine map after each attachment proves the lemma.
+\end{proof}
+
+\newpage
+\parthead{4 \quad CLOSING AND DECAY}{From an equal-area trapezoid to the square}
+\topic{Closing the construction}
+Take $n=n_k$, $a=a_k$ from Lemma~\ref{fixed}. Attach one last layer, now using $b=a'=b'=0$ in \eqref{width}. The outer piece is a rectangle of height one and width $1+w$, where
+\[
+ w=\frac4n+\frac{n+4}{2n}a,\qquad B=0,\qquad A=-a/w .
+\]
+Here $w>3.95/n$ since $n|a|<.013$, and $|A|<.004$. The shared edge again joins interior points of opposite sides. Only the mean area has to match in this layer. After compressing the rectangle to the unit square, the $n$ inner areas are all $1/(n+4)$, midway between the two layer levels. The layer occupies $4/(n+4)$ of the total area. Section 2 therefore gives
+\begin{equation}
+ R=\frac{2A^2}{(n+4)(2+A)^2}
+   =\frac{n^2 a^2}{8(n+4)(2+a)^2}
+   <\frac{n e_k^2}{30}. \label{close}
+\end{equation}
+The middle equality uses $2w-a=4(2+a)/n$ and the last bound uses $8(2-e_0)^2>30$.
+
+\topic{Removing the polynomial loss}
+The factor $n_j^3$ in the recursion for $e_j$ can be absorbed without estimating an infinite series. Define
+\[
+ q_j=\frac{(n_j+4)^3 e_j}{75}.
+\]
+Then, with $n=n_j$,
+\[
+ q_{j+1}=\left(\frac{n(n+8)}{(n+4)^2}\right)^3 q_j^2<q_j^2,\qquad
+ q_1=\frac{(7\cdot15)^3}{(75\cdot560)^2}=\frac{21}{32000}.
+\]
+For $n=n_k\ge7$ the estimate in \eqref{close} gives
+\[
+ \frac{R}{q_{k+1}}<\frac{75^2}{30 n^2(n+8)^3}<\frac12 .
+\]
+Consequently $R<B_k/2$ for $N=n_k+4=11+4k$. For the second class put $m=11+4k$. Compress the $m$ triangles horizontally by $m/(m+2)$ and bisect the remaining strip along a diagonal. Both new areas are the mean $1/(m+2)$, so the range is multiplied by $m/(m+2)$ and is still less than $B_k/2$.
+
+\topic{Uniform exponent}
+Since $21^2\,2^{21}<32000^2$, we have $B_k<2^{-(21/2)2^k}$. For $N\le13+4k$,
+\[
+ \frac{(21/2)2^k}{2^{N/4}}\ge \frac{21/4}{2^{9/4}}>\frac{11}{10},
+\]
+where the last comparison follows by taking fourth powers. The stronger coefficient $(21/4)2^{-7/4}$ applies when $N=11+4k$. It remains to preserve the bound with dyadic coordinates.
+
+\newpage
+\parthead{5 \quad RATIONAL REALIZATION}{Rounding without opening gaps}
+\begin{proof}[Completion of the proof of Theorem~\ref{main}]
+The preceding real dissection can be described entirely by ordered points on segments. This is important because independently rounding Cartesian coordinates could break collinearity at a T-junction.
+
+\topic{Order of construction}
+Work from the square inwards. If a strip was added, mark its two seam endpoints and bisect the strip. Undo each of the $k+1$ attachments, starting with the closing one. At each stage mark the two seam endpoints on opposite sides of the current convex quadrilateral. The chord gives two convex quadrilaterals. In the layer mark one point on the seam and one on the opposite edge and draw the three segments of Section 2. Recurse on the inner piece, retaining the vertex labels induced by the inverse affine map, including any reflection.
+
+In the seed mark $R$ on $EF$ and cut off $SRF$. Mark two interior points on each of $SR$ and $PE$ in order from $S$ and $P$. Starting from the segment $SP$, advance one endpoint at a time in the order top, bottom, top, bottom, bottom, top, ending at $RE$. Each move cuts off one triangle from the remaining convex region. This works for arbitrary strictly ordered interior marks. Thus the entire recipe is valid for any such choices, even if marks on opposite sides of a shared edge fail to coincide.
+
+\topic{An explicit grid}
+A point $z=(1-t)x+ty$ has depth one greater than the larger depth of its parents. The four square corners have depth zero. The optional strip costs at most one level, each seam one more, and the seed at most two additional levels. Layer marks are never parents of later seams. Thus every depth is at most $d=k+4$.
+
+Let $M$ be the least power of two at least $64d/B_k$. For each group of $m=1$ or $2$ interior marks chosen together on a segment, replace their ordered parameters by
+\[
+ \widehat t_i=\frac{\lfloor(M-m-1)t_i\rfloor+i}{M},\qquad 1\le i\le m .
+\]
+They remain strictly increasing in $(0,1)$, with $|\widehat t_i-t_i|\le3/M$. Each coordinate has denominator dividing $M^d$. The maximum coordinate error at depth $s$ is at most $3s/M$ by induction: interpolation averages the two parent errors and the parameter change contributes at most $3/M$ since we stay in $\sq$.
+
+If the maximum coordinate error is $\delta$, each difference of two coordinates changes by at most $2\delta$ and remains in $[-1,1]$. Each product in the triangle determinant thus changes by at most $4\delta$, and each unsigned area by at most $4\delta$. The range changes by at most $8\delta\le24d/M<B_k/2$. The rounded dissection has range less than $B_k$, as claimed.
+\end{proof}
+
+\topic{Effectivity}
+One can enumerate tuples of these dyadic parameters and test the rational inequality $R<B_k$ until a witness is found. This finite procedure needs no numerical fixed point solver. It makes no claim of computational efficiency.
+\newpage
+\parthead{6 \quad FINITE EXAMPLES}{Independently checkable upper bounds}
+The following rational dissections come from a separate finite search. They are not needed for Theorem~\ref{main}. Each entry is a strict upper bound for the range of one dissection, rounded upwards. No comparison with all other topologies is implied.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}rl@{\qquad\qquad}rl@{}}
+\toprule
+$N$ & $R$ below & $N$ & $R$ below\\
+\midrule
+11 & $5.682253\times10^{-8}$ & 23 & $2.177732\times10^{-35}$\\
+13 & $3.595181\times10^{-9}$ & 25 & $9.008758\times10^{-47}$\\
+15 & $7.939527\times10^{-12}$ & 27 & $5.078576\times10^{-66}$\\
+17 & $7.186797\times10^{-15}$ & 29 & $1.334449\times10^{-88}$\\
+19 & $7.383126\times10^{-20}$ & 31 & $6.295567\times10^{-127}$\\
+21 & $1.159524\times10^{-25}$ & &\\
+\bottomrule
+\end{tabular}
+\end{center}
+\topic{Verification}
+The supplementary file \texttt{dissections.json} contains the corner labels, affine dependencies, free coordinates and triangle indices. The last eleven entries are in increasing order of $N$. The first three encode the same geometries as the next three and are included for cross-checking. Run \texttt{python check.py} with Python 3.10 or later in the same directory (the repository folder named \texttt{paper}). The script solves both coordinate systems over the rationals, checks containment, nonzero triangle areas and unit total area, and tests the displayed upper bounds by exact comparison.
+
+For coverage it orients each triangle counterclockwise and subdivides each edge at all listed vertices lying on it. The sum of the resulting oriented edges equals the counterclockwise boundary of the square, with internal segments cancelling. For a point inside the square off the edges, winding numbers then show that exactly one triangle contains it. An interior overlap would contain such a point, and the finite union is closed, hence covers the whole square. This test allows T-junctions.
+
+\topic{Testing the proof construction}
+A separate script, \texttt{construct.py}, searches numerically for parameters of Sections 1--5, rounds them and checks the resulting rational geometry. For example, \texttt{python construct.py 39} yields $R<3.329\times10^{-411}$. Convergence of that search is not assumed in the proof.
+
+\topic{Scope}
+The coefficient $1/4$ is a lower bound for $\liminf h_N$. Neither a matching upper bound for that coefficient nor its convergence follows from the examples. The construction uses T-junctions and does not give the same conclusion for edge-to-edge triangulations.
+
+\topic{Disclosure}
+AI tools assisted with construction search, proof development, manuscript revision and verification code. The finite checks are not a formal verification of the general proof.
+
+\begin{thebibliography}{9}\small
+\bibitem{lrz}
+J.-P. Labb\'e, G. Rote and G. M. Ziegler.
+Area difference bounds for dissections of a square into an odd number of triangles.
+\emph{Experimental Mathematics} \textbf{29} (2020), 253--275.
+\href{https://arxiv.org/abs/1708.02891v3}{arXiv:1708.02891v3}.
+\bibitem{li}
+M. Li. Exact area-range minima in the quantitative Monsky problem for five and seven triangles.
+Preprint (2026). \href{https://arxiv.org/abs/2609.22693}{arXiv:2609.22693}.
+\bibitem{monsky}
+P. Monsky. On dividing a square into triangles.
+\emph{American Mathematical Monthly} \textbf{77} (1970), 161--164.
+\end{thebibliography}
+\newpage
+\parthead{APPENDIX A \quad COMPUTER-ASSISTED ALTERNATIVE}{A separate certificate for the exponential constant}
+The proof of Theorem~1 ends in Section~5. This appendix describes the corrected computer-assisted approach from the same project. It uses the geometry of Sections~1 and~2 and establishes a weaker bound over real coordinates. Its numerical constants must not be substituted into the Brouwer argument or conversely.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Argument & Initial radius & Next radius & Uniform bound for odd $N\ge11$\\
+\midrule
+Sections 1--5 & $1/560$ & $n^3e^2/75$ & $2^{-1.10\,2^{N/4}}$\\
+Interval certificate & $1/501$ & $n^3e^2/45$ & $\exp(-.6563\,2^{N/4})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Inductive statement}
+Let $n=7+4j$ and $n^3e\le .7$. For every $b\in[-e,e]$ suppose that $\qf(f(b),b)$ admits an equidissection into $n$ triangles, where $f$ is continuously differentiable, $|f|\le e$ and $|f'|\le 1/2$. At $n=7$ the same rail product as in Section~1 applies, now on a symmetric box of radius $1/501$. After clearing denominators, the relevant degree-six factor of $G$ has opposite signs on the two $a$ faces, positive $a$ derivative and implicit slope of magnitude less than $1/4$. A zero of this factor suffices for closure since the rail denominators are positive. The supporting inequalities are checked in \texttt{audit/base.py}. Thus the implicit function theorem gives the initial graph.
+
+\topic{Equations}
+Fix $b'=e'g$, where $e'=n^3e^2/45$ and $|g|\le1$. Set $\tau=1/n$, $\eta=n^3e$, $a=f(b)$ and
+\[
+ w=4\tau(1+d),\quad b=\tau^3\eta^2 z,\quad
+ |d|\le 1/40,\quad -1/75\le z\le 1/1000.
+\]
+Use $H=1+w$, $\gamma=Hb'$ and the geometric formulas of Section~2. Here $w$ is an unknown. Write $F_1,F_2$ for the positively rescaled cleared numerators of
+\[
+ \area(EU_0V_0F)-4\tau\area(PEFS),\qquad B(2+A)+A^2 .
+\]
+The main script divides the numerators by $8\tau$ and $\tau^4\eta^2$, respectively, before interval evaluation. The resulting polynomials extend to the compact box including $\tau=0$ and $\eta=0$. The derivative with respect to $z$ includes the term from $d(a/e)/dz=\eta f'(b)$.
+
+\topic{Existence and regularity}
+The rational bounds on the next page give a unique $d=\Phi(z,g)$ solving $F_1=0$. Along this graph the $z$ derivative of $F_2$ is $\det D_{d,z}(F_1,F_2)/\partial_d F_1>0$. Its opposite face signs give a unique zero, depending smoothly to first order on $g$ by the implicit function theorem. Formula (2) defines the next graph. The inequalities on the next page keep the new graph, its slope and the old input inside their prescribed bounds. The positive width, ordering of the top endpoints and local convexity give the same chord construction as in Lemma~4.
+
+\newpage
+\parthead{APPENDIX A \quad CERTIFICATE DETAILS}{Reproducing and interpreting the estimates}
+The bounds below follow from the exact rational certificate for Lemma 2. Here $F_1,F_2$ denote the polynomials called $G_1,G_2$ in the main verification script. The independent implementation uses a different positive scaling. The last row concerns the final closing step.
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Sufficient certified inequalities\\
+\midrule
+$F_1$ on lower and upper $d$ faces & $<-.994$, \quad $>.993$\\
+$F_2$ on lower and upper $z$ faces & $<-1000$, \quad $>120$\\
+$\partial_d F_1$, \quad total determinant & $>44$, \quad $>10^7$\\
+$|b|/e$, \quad $|a'|/e'$ & $<.01$, \quad $<.954$\\
+$|df_{\rm next}/db'|$, \quad $(n+4)^3e'$ & $<.032$, \quad $<.05$\\
+$|A|$, \quad $|B|$ & $<.004$, \quad $<.001$\\
+Closing range divided by $ne^2$ & $<1/30$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The bound on $(n+4)^3e'$ also follows from $(1+4/7)^3(.7)^2/45<.05$. For the final rectangle take $b=0$ and use (5). This gives $R<ne^2/30<e'$.
+
+\topic{The constant}
+Writing $e_j$ for the radii of this appendix only, iteration gives
+\[
+ \frac{\ln(1/e_j)}{2^j}\ge L=\ln501-
+ \sum_{i=0}^\infty\frac{\ln((7+4i)^3/45)}{2^{i+1}}>3.12379.
+\]
+For $i\ge24$ the logarithm in the sum is less than $i$ by the comparison with $2^i$ at 24 and its decreasing ratio thereafter. The tail is at most $25/2^{24}$. The finite terms use the series $2\sum_{m\ge0}u^{2m+1}/(2m+1)$ for $\ln x$, $u=(x-1)/(x+1)$, after reduction to $1\le x\le2$, with a geometric tail bound. Comparing fourth powers yields $L/2^{7/4}>.9281$ and $L/2^{9/4}>.6563$. Closing and extending by a strip as in Section~4 proves the second row of the comparison table.
+
+\topic{Provenance and replication}
+We thank \href{https://github.com/Chenxibenxi}{Chenxibenxi} for detecting coefficient truncation and upward rounding in the earlier certificate, providing counterexamples and contributing the corrections and audit routines in \href{https://github.com/wj2007123/quantitative-monsky-doubly-exponential/pull/2}{PR~2}. The corrected code preserves rational coefficients and uses $1/501$ in place of $1/500$. The earlier radius alone supports $.6562$ by this estimate. Run \texttt{python verify\_review.py} from the repository root to check both sets of artifacts. These checks do not certify Brouwer's theorem or replace a mathematical review.
+
+
+\end{document}
