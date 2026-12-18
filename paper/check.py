@@ -41,7 +41,7 @@ def constants():
     require(ne/lo < F(".004"),"A")
     require(F("1.99")*F(".999")*lo**3 > 120,"feedback")
     require(F(11,14)*ne < F(".05") and 8*(2-e)**2 > 30, "closing")
-    require(7**2*15**3*30 > 75**2, "range vs radius")
+    require(7**2 * 15**3 * 30 > 2 * 75**2, "range vs half radius")
     q1 = F(105**3,42000**2)
     require(q1 == F(21,32000) and q1**2*2**21 < 1, "decay")
     require(F(21,4)**4 > F("1.10")**4*2**9, "uniform constant")

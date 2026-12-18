@@ -244,7 +244,7 @@ Then, with $n=n_j$,
 \]
 For $n=n_k\ge7$ the estimate in \eqref{close} gives
 \[
- \frac{R}{q_{k+1}}<\frac{75^2}{30 n^2(n+8)^3}<\frac12 .
+ \frac{R}{q_{k+1}}<\frac{75^2}{30 n^2(n+8)^3}\le\frac{1}{882}<\frac12 .
 \]
 Consequently $R<B_k/2$ for $N=n_k+4=11+4k$. For the second class put $m=11+4k$. Compress the $m$ triangles horizontally by $m/(m+2)$ and bisect the remaining strip along a diagonal. Both new areas are the mean $1/(m+2)$, so the range is multiplied by $m/(m+2)$ and is still less than $B_k/2$.
 
@@ -340,7 +340,7 @@ Interval certificate & $1/501$ & $n^3e^2/45$ & $\exp(-.6563\,2^{N/4})$\\
 \end{center}
 
 \topic{Inductive statement}
-Let $n=7+4j$ and $n^3e\le .7$. For every $b\in[-e,e]$ suppose that $\qf(f(b),b)$ admits an equidissection into $n$ triangles, where $f$ is continuously differentiable, $|f|\le e$ and $|f'|\le 1/2$. At $n=7$ the same rail product as in Section~1 applies, now on a symmetric box of radius $1/501$. After clearing denominators, the relevant degree-six factor of $G$ has opposite signs on the two $a$ faces, positive $a$ derivative and implicit slope of magnitude less than $1/4$. A zero of this factor suffices for closure since the rail denominators are positive. The supporting inequalities are checked in \texttt{audit/base.py}. Thus the implicit function theorem gives the initial graph.
+Let $n=7+4j$ and $0<e\le 0.7/n^3$. For every $b\in[-e,e]$ suppose that $\qf(f(b),b)$ admits an equidissection into $n$ triangles, where $f$ is continuously differentiable, $|f|\le e$ and $|f'|\le 1/2$. At $n=7$ the same rail product as in Section~1 applies, now on a symmetric box of radius $1/501$. After clearing denominators, the relevant degree-six factor of $G$ has opposite signs on the two $a$ faces, positive $a$ derivative and implicit slope of magnitude less than $1/4$. A zero of this factor suffices for closure since the rail denominators are positive. The supporting inequalities are checked in \texttt{audit/base.py}. Thus the implicit function theorem gives the initial graph.
 
 \topic{Equations}
 Fix $b'=e'g$, where $e'=n^3e^2/45$ and $|g|\le1$. Set $\tau=1/n$, $\eta=n^3e$, $a=f(b)$ and
@@ -348,18 +348,23 @@ Fix $b'=e'g$, where $e'=n^3e^2/45$ and $|g|\le1$. Set $\tau=1/n$, $\eta=n^3e$, $
  w=4\tau(1+d),\quad b=\tau^3\eta^2 z,\quad
  |d|\le 1/40,\quad -1/75\le z\le 1/1000.
 \]
-Use $H=1+w$, $\gamma=Hb'$ and the geometric formulas of Section~2. Here $w$ is an unknown. Write $F_1,F_2$ for the positively rescaled cleared numerators of
+Use $H=1+w$, $\gamma=Hb'$ and the geometric formulas of Section~2. Here $w$ is an unknown. Define the unscaled residuals
 \[
- \area(EU_0V_0F)-4\tau\area(PEFS),\qquad B(2+A)+A^2 .
+ E_1=\area(EU_0V_0F)-4\tau\area(PEFS),\qquad E_2=B(2+A)+A^2 .
 \]
-The main script divides the numerators by $8\tau$ and $\tau^4\eta^2$, respectively, before interval evaluation. The resulting polynomials extend to the compact box including $\tau=0$ and $\eta=0$. The derivative with respect to $z$ includes the term from $d(a/e)/dz=\eta f'(b)$.
+For $\tau,\eta>0$ the certificate uses the positive rescalings
+\[
+ F_1=\frac{90(1+a)}{8\tau}E_1,\qquad
+ F_2=\frac{32400(1+d)^2(1+a)^2(1+b)^2}{\tau^4\eta^2}E_2 .
+\]
+Substitute $a=\tau^3\eta\,\bar a$ with $\bar a=a/e$ and cancel common factors. Only the resulting polynomials in the box variables are extended to $\tau=0$ or $\eta=0$. The quotient $a/e$ is never evaluated at $e=0$. The total $z$ derivative includes $d\bar a/dz=\eta f'(b)$.
 
 \topic{Existence and regularity}
 The rational bounds on the next page give a unique $d=\Phi(z,g)$ solving $F_1=0$. Along this graph the $z$ derivative of $F_2$ is $\det D_{d,z}(F_1,F_2)/\partial_d F_1>0$. Its opposite face signs give a unique zero, depending smoothly to first order on $g$ by the implicit function theorem. Formula (2) defines the next graph. The inequalities on the next page keep the new graph, its slope and the old input inside their prescribed bounds. The positive width, ordering of the top endpoints and local convexity give the same chord construction as in Lemma~4.
 
 \newpage
 \parthead{APPENDIX A \quad CERTIFICATE DETAILS}{Reproducing and interpreting the estimates}
-The bounds below follow from the exact rational certificate for Lemma 2. Here $F_1,F_2$ denote the polynomials called $G_1,G_2$ in the main verification script. The independent implementation uses a different positive scaling. The last row concerns the final closing step.
+The table uses the exact certificate from \texttt{src/prove\_lemma2\_nonasymptotic.py}. Lemma~2 refers to the earlier numbering in that script. Its $G_1,G_2$ are the $F_1,F_2$ defined above. The independent implementation uses a different positive scaling. The last row concerns the final closing step.
 \begin{center}
 \renewcommand{\arraystretch}{1.16}
 \begin{tabular}{@{}ll@{}}
