@@ -1,6 +1,6 @@
 {
-  "title": "Quantitative Monsky Problem: Doubly-Exponential Upper Bound Delta(n) <= exp(-c * 2^(n/4)) and Certified Exact Rational Records for n = 11..31",
-  "description": "Computer-certified proof of the doubly-exponential upper bound Delta(n) <= exp(-0.6563 * 2^(n/4)) = 2^(-0.9468 * 2^(n/4)) for all odd n >= 11 in the Quantitative Monsky Problem, matching the doubly-exponential lower bound of Labbe, Rote, and Ziegler (Experimental Mathematics, 2020) to determine the exact double-logarithmic asymptotic order log log (1 / Delta(n)) = Theta(n). The proof combines an exact 4-triangle equal-area quadratic-tilt shell identity (Lemma 1), a 90-degree rotated spiral inductive contraction certified uniformly for all n >= 7 via compactified exact rational interval arithmetic (Lemma 2), and an exact rational interval base case at n_0 = 7 (Lemma 3). Also includes zero-floating-point-trust exact rational world-record certificates for n = 11 (5.682e-8, 73.1x smaller than Mansow 2003), n = 13 (3.595e-9, 977.1x), n = 15 (7.940e-12, 133,182x smaller than LRZ 2020), and an explicit certified ladder up to n = 31 (6.296e-127, 7.77e114x smaller than LRZ 2020), alongside multithreaded C++17 search code covering 24.78M n=11 topologies.",
+  "title": "A doubly-exponential upper bound for the quantitative Monsky problem: manuscript and verification software",
+  "description": "The manuscript studies the range of triangle areas in odd dissections of the unit square allowing T-junctions. It presents a fixed-point argument with dyadic rounding for R < 2^(-1.10 * 2^(N/4)) and a separate, corrected computer-assisted proof for R < exp(-0.6563 * 2^(N/4)). Both apply to odd N >= 11. The software checks rational examples, algebraic identities and the interval certificate. This version addresses the coefficient truncation and rounding reported in issue 1. No global optimality is claimed.",
   "creators": [
     {
       "name": "Ji, Wangkailai",
@@ -30,11 +30,12 @@
       "identifier": "arXiv:2609.22693",
       "relation": "references",
       "scheme": "arxiv"
-    },
+    }
+  ],
+  "contributors": [
     {
-      "identifier": "10.5281/zenodo.25288391",
-      "relation": "isSupplementTo",
-      "scheme": "doi"
+      "name": "Chenxibenxi",
+      "type": "Other"
     }
   ]
 }
